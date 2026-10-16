@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare iPhone prices from Georgian stores, explore price history, and get notified when prices drop.">
+  <meta name="theme-color" content="#111a2b">
+  <title>Price Monitor — iPhone deals in Georgia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/base.css?v=20261016-7">
+  <link rel="stylesheet" href="/static/css/shell.css?v=20261016-7">
+  <link rel="stylesheet" href="/static/css/catalog.css?v=20261016-7">
+  <link rel="stylesheet" href="/static/css/overlays.css?v=20261016-7">
+  <link rel="stylesheet" href="/static/css/responsive.css?v=20261016-7">
+  <script type="module" src="/static/js/app.js?v=20261016-8"></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2-8 4 16 2-8h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 4h8M9 11h6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 20h4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-5 3.4-7 8-7s7.3 2 8 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 13v7H4V5h7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H4v14h6M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M18 9a7 7 0 0 0-12-2M6 15a7 7 0 0 0 12 2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-telegram" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="/?page=overview" data-page-link="overview" aria-label="Price Monitor home">
+      <span class="brand-mark"><svg><use href="#i-activity"/></svg></span>
+      <span class="brand-copy"><strong>Price Monitor</strong><small>GEORGIA</small></span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a class="nav-link active" href="/?page=overview" data-page-link="overview"><svg><use href="#i-chart"/></svg>Discover</a>
+      <a class="nav-link" href="/?page=products" data-page-link="products"><svg><use href="#i-box"/></svg>iPhones</a>
+      <a class="nav-link" href="/?page=alerts" data-page-link="alerts"><svg><use href="#i-bell"/></svg>Watchlist</a>
+    </nav>
+    <div class="account-actions">
+      <span class="api-status" id="apiStatus"><span></span>Connecting</span>
+      <button class="account-button" id="accountButton" type="button" aria-label="Sign in" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-user"/></svg></button>
+      <section class="account-menu" id="accountMenu" aria-label="Account menu" hidden>
+        <div class="account-menu-heading">
+          <span class="account-avatar-small" id="accountMenuAvatar">?</span>
+          <div><strong id="accountMenuName">Guest</strong><span id="accountMenuEmail">Sign in to manage your account</span></div>
+        </div>
+        <p class="menu-label">NOTIFICATIONS</p>
+        <button class="notification-option" type="button" data-notification="telegram">
+          <span class="notification-icon telegram-icon"><svg><use href="#i-telegram"/></svg></span>
+          <span><strong>Telegram</strong><small>Connect a chat for price alerts</small></span>
+          <span class="option-arrow">›</span>
+        </button>
+        <button class="notification-option" type="button" data-notification="email">
+          <span class="notification-icon email-icon"><svg><use href="#i-user"/></svg></span>
+          <span><strong>Email</strong><small>Use your account email address</small></span>
+          <span class="option-arrow">›</span>
+        </button>
+        <button class="signout-button" id="signOutButton" type="button" hidden><svg><use href="#i-logout"/></svg>Sign out</button>
+        <button class="signin-menu-button" id="signInMenuButton" type="button">Sign in to your account</button>
+      </section>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <div class="page-view" data-page-view="overview" aria-labelledby="overviewTitle">
+      <section class="overview-hero">
+        <div class="overview-intro">
+          <p class="hero-tagline">IPHONE PRICE TRACKER · GEORGIA</p>
+          <h1 class="hero-title" id="overviewTitle">iPhone prices,<br><span>without the guesswork.</span></h1>
+          <p class="hero-lead">Compare local listings and follow prices over time. Set an alert and buy when it suits you.</p>
+          <a class="primary-button overview-cta" href="/?page=products" data-page-link="products" data-focus-search>
+            Browse iPhones <svg><use href="#i-external"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <div class="page-view" data-page-view="products" aria-labelledby="productsTitle" hidden>
+      <section class="search-band" aria-label="Product search">
+        <form id="searchForm" class="search-form">
+          <svg><use href="#i-search"/></svg>
+          <label class="sr-only" for="searchInput">Search iPhone models</label>
+          <input id="searchInput" name="q" type="search" minlength="2" placeholder="Search model, storage or color" autocomplete="off">
+          <button class="primary-button" type="submit">Search</button>
+        </form>
+        <button class="text-button" id="clearSearch" type="button" hidden>Show all products</button>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">THE LINEUP</p>
+            <h1 id="productsTitle">Find your iPhone</h1>
+            <p class="section-description">Compare current offers and explore how prices have moved.</p>
+          </div>
+          <p id="productCount" class="count-label">Loading…</p>
+        </div>
+        <div id="productGrid" class="product-grid" aria-live="polite">
+          <div class="loading-state">Loading products from the API…</div>
+        </div>
+        <button class="show-more-button" id="showMoreButton" type="button" hidden>Show more</button>
+      </section>
+
+      <section class="section data-panel" id="historySection" hidden>
+        <div class="section-heading compact">
+          <div>
+            <h2 id="historyTitle">Price history</h2>
+            <p id="historyVariant" class="muted"></p>
+          </div>
+          <div class="history-tools">
+            <div id="historySummary" class="summary-strip"></div>
+            <div class="selected-actions">
+              <button class="small-button" id="selectedTrackButton" type="button">Track</button>
+              <button class="small-button" id="selectedAlertButton" type="button">Set alert</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="priceChart" role="img" aria-label="Price history chart"></svg>
+          <div id="chartEmpty" class="chart-empty" hidden>No recorded price history for this product.</div>
+        </div>
+      </section>
+
+      <section class="section data-panel" id="storesSection" hidden>
+        <div class="section-heading compact">
+          <div>
+            <h2>Store comparison</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Store</th><th>Price</th><th>Status</th><th>Last checked</th><th><span class="sr-only">Open</span></th></tr></thead>
+            <tbody id="storesBody"></tbody>
+          </table>
+        </div>
+        <div id="storesEmpty" class="empty-inline" hidden>No current store listings for this product.</div>
+      </section>
+    </div>
+
+    <div class="page-view" data-page-view="alerts" aria-labelledby="alertsTitle" hidden>
+      <section class="section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">YOUR SAVED PICKS</p>
+            <h1 id="alertsTitle">Your watchlist</h1>
+            <p class="section-description">Keep an eye on the iPhones you want and the prices you’re waiting for.</p>
+          </div>
+        </div>
+        <div id="trackedContent" class="account-panel">
+          <p>Sign in to track products and create price alerts.</p>
+          <button class="primary-button" type="button" data-open-auth>Sign in</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Made for smarter iPhone shopping in Georgia.</span>
+    <a href="/docs">API documentation <svg><use href="#i-external"/></svg></a>
+  </footer>
+
+  <dialog id="authDialog">
+    <div class="dialog-head">
+      <h2 id="authTitle">Sign in</h2>
+      <button class="icon-button" id="closeAuth" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <form id="authForm">
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" minlength="8" maxlength="128" required autocomplete="current-password"></label>
+      <p id="authError" class="form-error" role="alert"></p>
+      <button class="primary-button full" type="submit">Sign in</button>
+    </form>
+    <button class="text-button" id="authMode" type="button">Create an account</button>
+  </dialog>
+
+  <dialog id="alertDialog">
+    <div class="dialog-head">
+      <h2 id="alertTitle">Set target price</h2>
+      <button class="icon-button" id="closeAlert" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <form id="alertForm">
+      <input type="hidden" name="product_id">
+      <label>Target price<input type="number" name="target_price" min="0.01" step="0.01" required></label>
+      <label>Currency<input type="text" name="currency" minlength="3" maxlength="3" required value="GEL"></label>
+      <p id="alertError" class="form-error" role="alert"></p>
+      <button class="primary-button full" type="submit">Create alert</button>
+    </form>
+  </dialog>
+
+  <dialog id="telegramDialog" class="settings-dialog">
+    <div class="dialog-head">
+      <div><p class="section-kicker">PRICE ALERTS</p><h2>Telegram notifications</h2></div>
+      <button class="icon-button" id="closeTelegram" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <form id="telegramForm">
+      <p class="settings-help">Enter your Telegram chat ID. The bot token stays on the server; never enter your Telegram password here.</p>
+      <label>Telegram chat ID<input type="text" name="telegram_chat_id" inputmode="numeric" maxlength="32" placeholder="For example: 123456789" autocomplete="off"></label>
+      <p id="telegramError" class="form-error" role="alert"></p>
+      <p id="telegramSuccess" class="form-success" role="status"></p>
+      <button class="primary-button full" type="submit">Save chat ID</button>
+    </form>
+  </dialog>
+
+  <dialog id="emailDialog" class="settings-dialog">
+    <div class="dialog-head">
+      <div><p class="section-kicker">PRICE ALERTS</p><h2>Email notifications</h2></div>
+      <button class="icon-button" id="closeEmail" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="email-settings-content">
+      <p class="settings-help">Price Monitor uses the email address on your account. Email delivery is not configured yet, so alerts are not sent by email at this time.</p>
+      <label>Account email<input id="accountEmailInput" type="email" readonly></label>
+      <p class="settings-note">No email password or provider credentials are needed here.</p>
+      <button class="primary-button full" id="closeEmailDone" type="button">Done</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

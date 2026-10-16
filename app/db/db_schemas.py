@@ -49,7 +49,7 @@ class StoreResponse(StoreCreate):
 
 class UserCredentials(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=130)
 
     @field_validator("email")
     @classmethod
@@ -64,6 +64,32 @@ class UserResponse(BaseModel):
     email: EmailStr
     is_active: bool
     created_at: datetime
+
+
+class TelegramSettingsUpdate(BaseModel):
+    telegram_chat_id: str | None
+
+    @field_validator("telegram_chat_id")
+    @classmethod
+    def valid_chat_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        digits = normalized.removeprefix("-")
+        if (
+            len(normalized) > 32
+            or not digits.isascii()
+            or not digits.isdigit()
+            or int(normalized) == 0
+        ):
+            raise ValueError("Telegram chat ID must be a non-zero integer")
+        return normalized
+
+
+class TelegramSettingsResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    telegram_chat_id: str | None
 
 
 class TokenResponse(BaseModel):
@@ -137,12 +163,14 @@ class ProductUpdate(BaseModel):
 class ProductResponse(ProductBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    image_url: str | None = None
 
 
 class ProductSummary(ProductResponse):
     lowest_price: Decimal | None
     currency: str | None
     listing_count: int
+    available_listing_count: int = 0
 
 
 class ProductListingCreate(BaseModel):

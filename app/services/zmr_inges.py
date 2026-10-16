@@ -17,6 +17,7 @@ from app.db.crud import (
 from app.db.db_schemas import ProductCreate, ProductListingCreate, StoreCreate
 from app.db.sess import SESSION
 from app.scraper.scrape_zoommer import BASE_URL, scrape_zoommer
+from app.services.alert_service import check_and_send_alert_notifications
 from app.services.errors import RefreshInProgressError
 
 
@@ -100,6 +101,9 @@ async def ingest_zoommer(
 
     for item in products:
         product = await get_or_create_product(session, _product_create(item))
+        image_url = _optional_text(item, "image_url")
+        if image_url:
+            product.image_url = image_url
         result = await upsert_product_listing(
             session,
             ProductListingCreate(
@@ -108,6 +112,16 @@ async def ingest_zoommer(
                 product_url=_required_text(item, "url"),
                 current_price=_price(item),
                 currency=_optional_text(item, "currency") or "GEL",
+                is_available=(
+                    item.get("is_available")
+                    if isinstance(item.get("is_available"), bool)
+                    else True
+                ),
+                external_product_id=(
+                    str(item["external_product_id"])
+                    if item.get("external_product_id") is not None
+                    else None
+                ),
             ),
         )
         listings_created += int(result.created)
@@ -152,6 +166,9 @@ async def run_zoommer_ingestion() -> IngestionSummary:
                     products_found=summary.scraped,
                     products_ingested=summary.ingested,
                 )
+
+            async with session.begin():
+                await check_and_send_alert_notifications(session)
 
             return IngestionSummary(
                 scraped=summary.scraped,
