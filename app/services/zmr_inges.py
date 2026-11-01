@@ -33,6 +33,8 @@ from app.scraper.scrape_ispace import BASE_URL as ISPACE_BASE_URL
 from app.scraper.scrape_ispace import scrape_ispace
 from app.scraper.scrape_megatechnica import BASE_URL as MEGATECHNICA_BASE_URL
 from app.scraper.scrape_megatechnica import scrape_megatechnica
+from app.scraper.scrape_metromart import BASE_URL as METROMART_BASE_URL
+from app.scraper.scrape_metromart import scrape_metromart
 from app.scraper.scrape_pcshop import BASE_URL as PCSHOP_BASE_URL
 from app.scraper.scrape_pcshop import scrape_pcshop
 from app.scraper.scrape_zoommer import BASE_URL, scrape_zoommer
@@ -115,6 +117,21 @@ def _product_create(item: Mapping[str, object]) -> ProductCreate:
     )
 
 
+def _installment(item: Mapping[str, object]) -> tuple[Decimal | None, int | None]:
+    """Monthly payment and term when the store advertises one; partial data is dropped."""
+    monthly = item.get("installment_monthly")
+    months = item.get("installment_months")
+    if monthly is None or not isinstance(months, int):
+        return None, None
+    try:
+        amount = Decimal(str(monthly))
+    except InvalidOperation:
+        return None, None
+    if not amount.is_finite() or amount <= 0 or not 0 < months <= 120:
+        return None, None
+    return amount, months
+
+
 def _preferred_offer(item: Mapping[str, object]) -> tuple[bool, Decimal]:
     return item.get("is_available") is False, _price(item)
 
@@ -157,6 +174,7 @@ async def _ingest_store(
 
     for product_data, item in offers.values():
         product = await get_or_create_product(session, product_data)
+        installment_monthly, installment_months = _installment(item)
         image_url = _optional_text(item, "image_url")
         if image_url:
             product.image_url = image_url
@@ -179,6 +197,8 @@ async def _ingest_store(
                     else None
                 ),
                 variant_name=_required_text(item, "name")[:VARIANT_NAME_LENGTH],
+                installment_monthly=installment_monthly,
+                installment_months=installment_months,
             ),
         )
         listings_created += int(result.created)
@@ -350,6 +370,10 @@ async def run_extra_ingestion() -> IngestionSummary:
 
 async def run_pcshop_ingestion() -> IngestionSummary:
     return await _run_store_ingestion("PCShop", PCSHOP_BASE_URL, scrape_pcshop)
+
+
+async def run_metromart_ingestion() -> IngestionSummary:
+    return await _run_store_ingestion("Metromart", METROMART_BASE_URL, scrape_metromart)
 
 
 async def main() -> None:
