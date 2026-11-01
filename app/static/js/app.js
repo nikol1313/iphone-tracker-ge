@@ -1,10 +1,11 @@
 /* Connect the page controls to their feature modules. */
 import { $, $$, pageFromLocation, showPage, state } from "./core.js";
-import { applyFilters, loadProducts, renderProducts, selectProduct, updateSelectedActions } from "./catalog.js";
+import { applyFilters, loadProducts, renderOverview, renderProducts, searchSuggestions, selectProduct, updateSelectedActions } from "./catalog.js";
+import { attachSuggestions } from "./combobox.js";
 import { loadTracked, logout, track } from "./account.js";
 import { bindDialogs, confirmEmailFromLink, openAlert, openAuth, openEmailSettings, openPasswordResetFromLink } from "./dialogs.js";
 import { bindRefresh, loadRefreshStatus } from "./refresh.js";
-import { switchLanguage, t, translatePage } from "./i18n.js";
+import { onLanguageChange, switchLanguage, t, translatePage } from "./i18n.js";
 import { bindCompare, renderComparePage } from "./compare.js";
 
 function bindSearchAndCatalog() {
@@ -12,13 +13,27 @@ function bindSearchAndCatalog() {
     state.searchQuery = $("#searchInput").value.trim();
     applyFilters();
   };
-  $("#searchForm").addEventListener("submit", event => {
-    event.preventDefault();
+  const searchAndOpenFirst = () => {
     search();
     const first = state.visibleProducts[0];
     if (first) selectProduct(first.id, { scroll: true });
+  };
+  $("#searchForm").addEventListener("submit", event => {
+    event.preventDefault();
+    searchAndOpenFirst();
   });
-  $("#searchInput").addEventListener("input", search);
+  // Choosing a hint is an explicit search, like pressing the button.
+  attachSuggestions($("#searchInput"), {
+    suggest: searchSuggestions,
+    onPick: item => {
+      $("#searchInput").value = item.value;
+      searchAndOpenFirst();
+    },
+  });
+  // Typing alone doesn't search; only an emptied box (e.g. its × button) brings back every phone.
+  $("#searchInput").addEventListener("input", () => {
+    if (!$("#searchInput").value.trim() && state.searchQuery) search();
+  });
   $("#clearFilters").addEventListener("click", () => {
     $("#searchInput").value = "";
     state.searchQuery = "";
@@ -58,6 +73,12 @@ function bindSearchAndCatalog() {
     applyFilters();
     selectProduct(row.dataset.productId, { scroll: true });
   };
+  $("#modelPricesToggle").addEventListener("click", () => {
+    state.modelsExpanded = !state.modelsExpanded;
+    renderOverview();
+    // Folding up from the bottom of a long list: bring its top back into view.
+    if (!state.modelsExpanded) $("#modelPrices").closest(".section").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   ["#modelPrices", "#weeklyDrops"].forEach(selector => {
     $(selector).addEventListener("click", event => {
       const row = event.target.closest(".model-price");
@@ -85,6 +106,7 @@ function bindThemeToggle() {
     button.innerHTML = `<svg aria-hidden="true"><use href="#${isDark ? "i-sun" : "i-moon"}"/></svg>`;
   };
   applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  onLanguageChange(() => applyTheme(document.documentElement.dataset.theme));
   button.addEventListener("click", () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(nextTheme);

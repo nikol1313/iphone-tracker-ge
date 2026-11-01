@@ -1,7 +1,7 @@
-/* Georgian (default) and English text. Switching language saves the choice and reloads. */
+/* Georgian (default) and English text. Switching language re-renders in place. */
 const STORAGE_KEY = "iphoneTrackerLang";
 
-export const lang = (() => {
+export let lang = (() => {
   try {
     return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ka";
   } catch {
@@ -9,7 +9,13 @@ export const lang = (() => {
   }
 })();
 // Dates and "3 hours ago" in the page language.
-export const locale = lang;
+export let locale = lang;
+const languageListeners = [];
+
+/* Run `render` after every language switch to redraw text built in JS. */
+export function onLanguageChange(render) {
+  languageListeners.push(render);
+}
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
@@ -66,11 +72,15 @@ const en = {
   "models.title": "Cheapest price per model",
   "models.description": "Lowest in-stock price for any storage or color. Pick a model to compare stores.",
   "models.seeAll": "See all iPhones →",
+  "models.showAll": "Show all {count} models",
+  "models.showFewer": "Show fewer",
   "models.empty": "No iPhone is in stock at any store we track right now.",
 
   "search.label": "Search iPhone models",
   "search.placeholder": "Search, e.g. 17 Pro 256GB blue",
   "search.button": "Search",
+  "search.from": "from {price}",
+  "search.outOfStock": "out of stock",
   "products.title": "All iPhones",
   "products.description": "Best in-stock price for each phone, from every store we track.",
   "products.count": ({ count }) => plural(count, "product", "products"),
@@ -281,11 +291,15 @@ const ka = {
   "models.title": "ყველაზე დაბალი ფასი თითოეულ მოდელზე",
   "models.description": "მარაგში არსებული ყველაზე დაბალი ფასი ნებისმიერი მეხსიერებითა და ფერით. აირჩიეთ მოდელი მაღაზიების შესადარებლად.",
   "models.seeAll": "ყველა iPhone →",
+  "models.showAll": "ყველა {count} მოდელის ჩვენება",
+  "models.showFewer": "ნაკლების ჩვენება",
   "models.empty": "ახლა არცერთ მაღაზიაში iPhone მარაგში არ არის.",
 
   "search.label": "iPhone მოდელების ძებნა",
   "search.placeholder": "ძებნა, მაგ. 17 Pro 256GB blue",
   "search.button": "ძებნა",
+  "search.from": "{price}-დან",
+  "search.outOfStock": "არ არის მარაგში",
   "products.title": "ყველა iPhone",
   "products.description": "თითოეული ტელეფონის საუკეთესო ფასი ყველა მაღაზიიდან, სადაც მარაგშია.",
   "products.count": "{count} ტელეფონი",
@@ -489,11 +503,13 @@ export function translatePage(root = document) {
 }
 
 export function switchLanguage() {
+  lang = lang === "ka" ? "en" : "ka";
+  locale = lang;
   try {
-    localStorage.setItem(STORAGE_KEY, lang === "ka" ? "en" : "ka");
+    localStorage.setItem(STORAGE_KEY, lang);
   } catch {
-    // Without storage the choice can't persist; nothing to switch to.
-    return;
+    // The switch still applies to this visit.
   }
-  window.location.reload();
+  translatePage();
+  languageListeners.forEach(render => render());
 }
