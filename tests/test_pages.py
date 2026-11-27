@@ -165,10 +165,13 @@ async def test_index_lists_cheapest_price_per_model(
     assert "<!--server-models-->" not in html
     assert 'data-server-rendered' in html
     assert f'data-product-id="{product["id"]}" tabindex="0">' in html
-    assert '<span class="model-price-name">iPhone 17 Pro<small>256GB · Natural Titanium</small></span>' in html
+    assert '<span class="model-price-name">iPhone 17 Pro</span>' in html
     assert '<span class="model-price-value">3,199 ₾</span>' in html
-    # Each row names the store with the price.
-    assert '<span class="model-price-meta">მარაგშია 1 მაღაზიაში</span>' in html
+    assert (
+        '<span class="model-price-meta">256GB · <span class="color-name">'
+        '<span class="swatch" data-color="Natural Titanium" aria-hidden="true"></span>'
+        "Natural Titanium</span> · 1 მაღაზია</span>"
+    ) in html
     assert "model-price-store" not in html
     # The only model in stock leads the headline, with its cheapest store.
     assert (
@@ -226,7 +229,7 @@ def test_index_folds_the_model_list_like_the_page() -> None:
     html = render_index(None, models)
 
     # Newest first, with 17 before 9 (natural order), and three rows past the fold hidden.
-    assert html.index("iPhone 17<small>") < html.index("iPhone 9<small>")
+    assert html.index("iPhone 17</span>") < html.index("iPhone 9</span>")
     assert html.count('tabindex="0" hidden>') == 3
     assert "<span>ყველა 9 მოდელის ჩვენება</span>" in html
     assert 'aria-expanded="false"><span>' in html
@@ -329,8 +332,8 @@ def test_prices_are_whole_lari_and_drops_show_a_percentage() -> None:
     row = _model_row(product, hidden=False)
 
     assert "Zoommer" not in row
-    assert "მარაგშია 2 მაღაზიაში" in row
-    assert "−630 ₾ (−9%) ამ კვირაში" in row
+    assert "2 მაღაზია" in row
+    assert '<span class="change-pill drop">−630 ₾ · −9%</span>' in row
 
 
 @pytest.mark.asyncio
@@ -356,3 +359,18 @@ async def test_headline_names_the_store_that_cuts_prices_on_one_weekday(
     html = (await client.get("/")).text
 
     assert '<li data-insight="weekday" data-store="Store A" data-day="4">Store A ფასებს ჩვეულებრივ პარასკევობით აკლებს</li>' in html
+
+
+def test_store_logos_and_row_photos() -> None:
+    from app.api.pages import _row_photo, _store_logo
+
+    # Every tracked store's saved icon is found by its name; an unknown store gets none.
+    for store in ("Zoommer", "Alta", "iSpace", "Elit Electronics", "Megatechnica", "Extra.ge",
+                  "PCShop", "Metromart", "Gstore", "Kontakt", "iCity"):
+        assert "/static/img/stores/" in _store_logo(store), store
+    assert _store_logo("Store B") == ""
+    assert '<img class="store-logo" src="/static/img/stores/extra-ge.png"' in _store_logo("Extra.ge")
+
+    assert _row_photo(None) == '<span class="row-photo"></span>'
+    assert _row_photo("javascript:alert(1)") == '<span class="row-photo"></span>'
+    assert 'src="https://cdn.example/a.webp?x=1&amp;y=2"' in _row_photo("https://cdn.example/a.webp?x=1&y=2")
