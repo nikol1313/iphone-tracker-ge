@@ -6,7 +6,7 @@
 
 **iPhone price comparison and tracking for Georgian stores**
 
-Collects prices from 10+ retailers, records every price change, and tells you when it's the right time to buy.
+Collects prices from 11 retailers, records every price change, and tells you when it's the right time to buy.
 
 </div>
 
@@ -64,6 +64,7 @@ Collects prices from 10+ retailers, records every price change, and tells you wh
 - Responsive HTML, CSS, and vanilla JavaScript frontend
 - Docker Compose and Nginx
 - pytest with HTTPX and SQLite test fixtures
+- Postman collection for the API in `postman/`
 
 ## Scraping from a server
 
