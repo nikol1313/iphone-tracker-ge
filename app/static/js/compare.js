@@ -402,11 +402,11 @@ async function drawComparison(details, token = ++renderToken) {
 function comparisonHtml(details) {
   return `
     <div class="compare-cards">${details.map(summaryCard).join("")}</div>
+    ${pickBox(details)}
     <h2>${escapeHtml(t("compare.specs"))}</h2>
     ${specTable(details)}
     <h2>${escapeHtml(t("stores.title"))}</h2>
     ${storeTable(details)}
-    ${pickBox(details)}
     <h2>${escapeHtml(t("compare.history"))}</h2>
     ${historyChart(details)}`;
 }
