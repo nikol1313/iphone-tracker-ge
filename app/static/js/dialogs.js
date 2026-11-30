@@ -15,7 +15,8 @@ export function emailStatusNote(settings) {
   return t("alert.willEmail", { email: settings.notification_email });
 }
 
-export function openAlert(productId) {
+// target: a price the visitor already typed (the Today alert card), used over the saved one.
+export function openAlert(productId, target) {
   if (!state.token) {
     openAuth();
     showToast(t("alert.signIn"));
@@ -29,7 +30,7 @@ export function openAlert(productId) {
   const form = $("#alertForm");
   form.product_id.value = product.id;
   form.alert_id.value = alert?.id ?? "";
-  form.target_price.value = alert?.target_price || product.lowest_price || "";
+  form.target_price.value = target || alert?.target_price || product.lowest_price || "";
   // Back in stock only makes sense while no store has it; then it's the natural default.
   const outOfStock = !(product.available_listing_count > 0);
   const stockAlert = alert ? alert.target_price == null : outOfStock;

@@ -170,6 +170,13 @@ function bindThemeToggle() {
   });
 }
 
+function bindIntroAlert() {
+  $("#introCards")?.addEventListener("submit", event => {
+    event.preventDefault();
+    openAlert(event.currentTarget.dataset.productId, event.target.target_price.value);
+  });
+}
+
 function bindAccountMenu() {
   $("#trackedContent").addEventListener("click", event => {
     const untrack = event.target.closest("[data-untrack]");
@@ -226,6 +233,7 @@ $("#langToggle").addEventListener("click", switchLanguage);
 bindSearchAndCatalog();
 bindThemeToggle();
 bindAccountMenu();
+bindIntroAlert();
 bindNavigation();
 bindDialogs();
 bindRefresh();

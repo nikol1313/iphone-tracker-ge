@@ -49,6 +49,7 @@ INTRO_STATS = '<p class="intro-stats" id="overviewStats" role="status"></p>'
 INTRO_TREND = '<figure class="intro-trend" id="introTrend" hidden></figure>'
 INTRO_STORES = '<table class="intro-stores" id="introStores" hidden></table>'
 INTRO_INSIGHTS = '<ul class="intro-insights" id="introInsights" hidden></ul>'
+INTRO_CARDS = '<div class="intro-cards" id="introCards" hidden></div>'
 # The chart under the headline: the model's best price over this window.
 TREND_WINDOW = timedelta(days=30)
 # "Lowest price in N days" needs at least this much history to mean anything.
@@ -173,6 +174,7 @@ class Intro:
     store_prices: Sequence[tuple[str, Decimal, str]] = ()
     # (store, weekday with Monday = 0) when one store's price cuts cluster on a weekday.
     drop_weekday: tuple[str, int] | None = None
+    product_id: int | None = None
 
 
 def _store_logo(store: str) -> str:
@@ -304,6 +306,20 @@ def _render_intro(html: str, intro: Intro | None) -> str:
         html = html.replace(INTRO_INSIGHTS, "", 1)
     elif insights_html:
         html = html.replace(INTRO_INSIGHTS, insights_html, 1)
+    if intro.product_id is not None:
+        # The cards beside the headline; catalog.js writes them from these numbers and the chart's.
+        priciest = intro.store_prices[-1] if intro.store_prices else None
+        top = (
+            f' data-top-store="{escape(priciest[0])}" data-top-price="{priciest[1]}"'
+            if priciest and priciest[1] > intro.price
+            else ""
+        )
+        html = html.replace(
+            INTRO_CARDS,
+            f'<div class="intro-cards" id="introCards" data-product-id="{intro.product_id}" '
+            f'data-in-stock="{len(intro.store_prices)}" data-stores="{intro.stores}"{top}></div>',
+            1,
+        )
     checked = f' data-checked="{intro.checked_at.isoformat()}"' if intro.checked_at else ""
     return html.replace(
         INTRO_STATS,
@@ -333,6 +349,7 @@ async def _load_intro(session: AsyncSession, models: Sequence[ProductSummary]) -
             session, product.model, product.storage, currency
         ),
         drop_weekday=await product_service.store_drop_weekday(session),
+        product_id=product.id,
     )
 
 

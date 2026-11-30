@@ -293,6 +293,11 @@ async def test_headline_lists_every_stores_price_with_its_gap(
     assert table.count('style="--pos:100%"') == 1
     # Each row opens that store's own page for the phone.
     assert '<a class="store-go" href="https://b.example/phone" target="_blank"' in table
+    # The cards beside the headline get the priciest store and how many stores have it.
+    assert (
+        f'<div class="intro-cards" id="introCards" data-product-id="{product["id"]}" '
+        'data-in-stock="2" data-stores="2" data-top-store="Store B" data-top-price="3349.00"></div>'
+    ) in html
 
 
 @pytest.mark.asyncio

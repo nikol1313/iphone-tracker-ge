@@ -351,6 +351,53 @@ function renderIntroChange(price) {
   box.textContent = t("intro.change", { amount, days });
 }
 
+// The suggested alert target: about 5% under today, rounded down to 50 ₾.
+const alertSuggestion = price => Math.floor(price * 0.95 / 50) * 50;
+
+// Beside the headline: is now a good time, what the cheapest store saves, and an alert to wait for less.
+function renderIntroCards(price) {
+  const box = $("#introCards");
+  const { productId, inStock: listed, stores, topStore, topPrice } = box?.dataset || {};
+  if (!productId) return;
+  const trend = $("#introTrend")?.dataset || {};
+  const low = Number(trend.low);
+  const high = Number(trend.high);
+  const lowDays = $("#introInsights [data-insight=low]")?.dataset.days;
+  const cards = [];
+  if (high > low) {
+    const good = Boolean(lowDays);
+    const pos = Math.min(100, Math.max(0, (price - low) / (high - low) * 100));
+    cards.push(`
+      <div class="intro-card">
+        <p class="intro-card-label">${escapeHtml(t("cards.buyNow"))}</p>
+        <p class="intro-verdict ${good ? "good" : "wait"}">${escapeHtml(t(good ? "cards.good" : "cards.wait"))}</p>
+        <p class="intro-card-note">${escapeHtml(good ? t("intro.low", { days: Number(lowDays) }) : t("cards.aboveLow", { amount: money(price - low) }))}</p>
+        <span class="spread" aria-hidden="true"><i style="--pos:${pos.toFixed(0)}%"></i></span>
+        <p class="intro-card-ends"><span>${escapeHtml(t("cards.low", { price: money(low) }))}</span><span>${escapeHtml(t("cards.high", { price: money(high) }))}</span></p>
+      </div>`);
+  }
+  if (topStore) {
+    cards.push(`
+      <div class="intro-card">
+        <p class="intro-card-label">${escapeHtml(t("cards.saveAt", { store: $("#overviewTitle").dataset.store }))}</p>
+        <p class="intro-card-value">${escapeHtml(money(Number(topPrice) - price))}</p>
+        <p class="intro-card-note">${escapeHtml(t("cards.vsPriciest", { store: topStore, price: money(topPrice) }))}</p>
+        <p class="intro-card-note intro-card-foot">${escapeHtml(t("cards.inStock", { count: Number(listed), total: Number(stores) }))}</p>
+      </div>`);
+  }
+  cards.push(`
+    <form class="intro-card intro-alert">
+      <label class="intro-card-label" for="introAlertPrice">${escapeHtml(t("cards.waiting"))}</label>
+      <p class="intro-card-title">${escapeHtml(t("cards.emailMe", { model: $("#overviewTitle").dataset.model }))}</p>
+      <div class="intro-alert-row">
+        <span class="intro-alert-input"><input id="introAlertPrice" name="target_price" type="number" inputmode="numeric" min="1" step="1" required value="${alertSuggestion(price)}"><span aria-hidden="true">₾</span></span>
+        <button class="primary-button" type="submit">${escapeHtml(t("cards.notify"))}</button>
+      </div>
+    </form>`);
+  box.innerHTML = cards.join("");
+  box.hidden = false;
+}
+
 // Today headline: the server picks the phone and counts; this writes them in the page language.
 function renderIntro() {
   const title = $("#overviewTitle");
@@ -370,6 +417,7 @@ function renderIntro() {
     item.textContent = t(`intro.${insight}`, { ...vars, store: shop });
   });
   renderIntroChart();
+  renderIntroCards(Number(price));
   const stats = $("#overviewStats");
   if (!stats.dataset.models) return;
   const parts = [
