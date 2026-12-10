@@ -945,7 +945,7 @@ function renderListings(items) {
 // A listing the scraper hasn't seen for this long may no longer have this price (crawls run twice a day).
 const STALE_LISTING_MS = 2 * 24 * 60 * 60 * 1000;
 // "Extra.ge" -> "extra-ge", the name of its icon in static/img/stores, as pages.py names it.
-const storeSlug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const storeSlug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Redraw everything this module renders, keeping filters, scroll and the open phone.
 renderIntro();

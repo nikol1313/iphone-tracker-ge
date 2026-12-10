@@ -1,6 +1,6 @@
 /* Compare page: two phones side by side, specs row by row, and a reasoned pick at the end. */
 import { $, api, dayDate, escapeHtml, money, productName, safeUrl, showPage, state, variant } from "./core.js";
-import { bestPriceSeries, buyVerdict, inStock, openProductInCatalog, searchSuggestions } from "./catalog.js";
+import { bestPriceSeries, buyVerdict, inStock, openProductInCatalog, searchSuggestions, storeSlug } from "./catalog.js";
 import { attachSuggestions } from "./combobox.js";
 import { onLanguageChange, t } from "./i18n.js";
 
@@ -308,19 +308,26 @@ function storeTable(details) {
       stores.get(listing.store_name)[index] = listing;
     }
   });
-  const cell = listing => {
+  const available = listing => listing?.is_available ? Number(listing.current_price) : Infinity;
+  // The cheapest in-stock price of each phone gets a tag.
+  const cheapest = [0, 1].map(index => Math.min(...[...stores.values()].map(pair => available(pair[index]))));
+  const cell = (listing, index) => {
     if (!listing) return '<td class="muted">—</td>';
     const price = escapeHtml(money(listing.current_price, listing.currency));
-    const label = listing.is_available ? price : `${price} <small class="muted">${escapeHtml(t("stores.outOfStock"))}</small>`;
-    return `<td><a href="${escapeHtml(safeUrl(listing.product_url))}" target="_blank" rel="noopener noreferrer">${label}</a></td>`;
+    const best = listing.is_available && available(listing) === cheapest[index];
+    const label = listing.is_available
+      ? `<span class="store-price">${price}</span>${best ? `<span class="store-best">${escapeHtml(t("compare.cheapest"))}</span>` : ""}`
+      : `<span class="store-price out">${price}</span><small class="muted">${escapeHtml(t("stores.outOfStock"))}</small>`;
+    return `<td><a class="store-link${best ? " best" : ""}" href="${escapeHtml(safeUrl(listing.product_url))}" target="_blank" rel="noopener noreferrer">${label}<span class="store-arrow" aria-hidden="true">↗</span></a></td>`;
   };
   const rows = [...stores]
     .sort(([x], [y]) => x.localeCompare(y))
-    .map(([name, pair]) => `<tr><th scope="row">${escapeHtml(name)}</th>${cell(pair[0])}${cell(pair[1])}</tr>`)
+    .map(([name, pair]) => `
+      <tr><th scope="row"><span class="store-name"><img class="store-logo" src="/static/img/stores/${storeSlug(name)}.png" alt="" onerror="this.remove()">${escapeHtml(name)}</span></th>${pair.map(cell).join("")}</tr>`)
     .join("");
   return `
-    <div class="table-wrap"><table class="spec-table">
-      <thead><tr><th>${escapeHtml(t("stores.store"))}</th>${details.map(detail => `<th>${escapeHtml(productName(detail.product))}<small>${escapeHtml(variant(detail.product))}</small></th>`).join("")}</tr></thead>
+    <div class="table-wrap compare-table"><table class="spec-table store-table">
+      <thead><tr><th>${escapeHtml(t("stores.store"))}</th>${details.map((detail, index) => phoneHead(detail, index)).join("")}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
 }

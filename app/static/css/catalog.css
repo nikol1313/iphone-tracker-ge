@@ -238,6 +238,16 @@ tbody tr:hover { background: var(--surface); }
 .spec-wins { display: inline-block; margin-top: 6px; padding: 2px 8px; color: var(--good); background: var(--good-soft); border-radius: 999px; font-size: .75rem; font-weight: 600; }
 .spec-val { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; margin: -4px -10px; background: var(--good-soft); border-radius: var(--r-ctl); }
 .spec-check { display: grid; place-items: center; width: 18px; height: 18px; color: var(--on-accent); background: var(--good); border-radius: 50%; font-size: .7rem; font-weight: 700; }
+.store-name { display: inline-flex; align-items: center; color: var(--ink); font-weight: 500; }
+.store-name .store-logo { width: 24px; height: 24px; margin-right: 10px; vertical-align: 0; }
+.store-link { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; margin: -6px -12px; border: 1px solid transparent; border-radius: var(--r-ctl); transition: border-color var(--fade), background var(--fade); }
+.store-link:hover { background: var(--bg); border-color: var(--line-strong); }
+.store-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.store-price.out { color: var(--muted); font-weight: 500; text-decoration: line-through; }
+.store-best { padding: 2px 8px; color: var(--good); background: var(--good-soft); border-radius: 999px; font-size: .72rem; font-weight: 600; }
+.store-link.best .store-price { color: var(--good); }
+.store-arrow { color: var(--muted); font-size: .8rem; opacity: 0; transition: opacity var(--fade); }
+.store-link:hover .store-arrow { opacity: 1; }
 .compare-chart { display: block; width: 100%; height: 280px; }
 .compare-line { fill: none; stroke-width: 2.25; vector-effect: non-scaling-stroke; animation: pencil-draw 900ms var(--ease) backwards; }
 .compare-line-a, .compare-key-a::before { stroke: var(--accent); background: var(--accent); }
