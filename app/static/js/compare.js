@@ -267,17 +267,34 @@ function summaryCard(detail) {
     </article>`;
 }
 
+// A column heading: the phone's photo, name and variant, with its side's colour as in the chart.
+function phoneHead(detail, index, note = "") {
+  const { product } = detail;
+  const photo = product.image_url ? `<img src="${escapeHtml(safeUrl(product.image_url))}" alt="" referrerpolicy="no-referrer">` : "";
+  return `
+    <th class="phone-head phone-head-${SIDES[index]}">
+      <span class="phone-head-photo">${photo}</span>
+      <span class="phone-head-text">${escapeHtml(productName(product))}<small>${escapeHtml(variant(product))}</small>${note}</span>
+    </th>`;
+}
+
 function specTable(details) {
+  const wins = [0, 0];
   const rows = ROWS.map(row => {
     const values = details.map(row.show);
     if (values.every(value => !value)) return "";
     const winner = row.plain ? null : rowWinner(row, details);
-    const cell = (value, side) => `<td class="${winner === side ? "spec-win" : ""}">${escapeHtml(value || "—")}${winner === side ? ' <span class="spec-check" aria-hidden="true">✓</span>' : ""}</td>`;
+    if (winner != null) wins[winner] += 1;
+    const cell = (value, side) => winner === side
+      ? `<td class="spec-win"><span class="spec-val">${escapeHtml(value || "—")}<span class="spec-check" aria-label="${escapeHtml(t("compare.better"))}">✓</span></span></td>`
+      : `<td>${escapeHtml(value || "—")}</td>`;
     return `<tr><th scope="row">${escapeHtml(t(`spec.${row.key}`))}</th>${values.map(cell).join("")}</tr>`;
   }).join("");
+  const head = details.map((detail, index) =>
+    phoneHead(detail, index, `<b class="spec-wins">${escapeHtml(t("compare.wins", { count: wins[index] }))}</b>`)).join("");
   return `
-    <div class="table-wrap"><table class="spec-table">
-      <thead><tr><th></th>${details.map(detail => `<th>${escapeHtml(productName(detail.product))}<small>${escapeHtml(variant(detail.product))}</small></th>`).join("")}</tr></thead>
+    <div class="table-wrap compare-table"><table class="spec-table">
+      <thead><tr><th></th>${head}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
 }

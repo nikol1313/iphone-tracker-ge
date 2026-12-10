@@ -223,7 +223,21 @@ tbody tr:hover { background: var(--surface); }
 .spec-table td.spec-win { color: var(--ink); font-weight: 600; }
 .spec-check { color: var(--good); }
 .compare-result td a { color: var(--ink); text-decoration: none; }
-.compare-result td a:hover { text-decoration: underline; }
+/* Spec and store tables: one card, soft dividers, phone photos in the heading. */
+.compare-table { background: var(--surface); border-radius: var(--r-dialog); }
+.compare-table th, .compare-table td { padding: 14px 18px; vertical-align: middle; }
+.compare-table tbody tr:last-child > * { border-bottom: 0; }
+.compare-table tbody tr:hover { background: var(--surface-2); }
+.compare-table tbody th { font-size: .85rem; }
+.compare-table td { font-size: .95rem; }
+.phone-head { vertical-align: middle; }
+.phone-head-photo { float: left; display: grid; place-items: center; width: 40px; height: 52px; margin-right: 12px; overflow: hidden; background: var(--photo); border-radius: 8px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent); }
+.phone-head-b .phone-head-photo { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--blue); }
+.phone-head-photo img { width: 100%; height: 100%; object-fit: contain; }
+.phone-head-text { display: block; font-size: .95rem; font-weight: 600; }
+.spec-wins { display: inline-block; margin-top: 6px; padding: 2px 8px; color: var(--good); background: var(--good-soft); border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.spec-val { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; margin: -4px -10px; background: var(--good-soft); border-radius: var(--r-ctl); }
+.spec-check { display: grid; place-items: center; width: 18px; height: 18px; color: var(--on-accent); background: var(--good); border-radius: 50%; font-size: .7rem; font-weight: 700; }
 .compare-chart { display: block; width: 100%; height: 280px; }
 .compare-line { fill: none; stroke-width: 2.25; vector-effect: non-scaling-stroke; animation: pencil-draw 900ms var(--ease) backwards; }
 .compare-line-a, .compare-key-a::before { stroke: var(--accent); background: var(--accent); }
