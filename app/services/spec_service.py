@@ -23,6 +23,31 @@ SPEC_SOURCE_STORE = "Zoommer"
 # RAM as stores write it in titles: "(12GB/512GB)", "8/256GB", "12/512GB".
 RAM_IN_TITLE = re.compile(r"\b(\d{1,2})\s*(?:GB)?\s*/\s*\d{2,4}\s*(?:GB|TB)\b", re.IGNORECASE)
 PLAUSIBLE_RAM_GB = range(2, 33)
+# Models Zoommer doesn't sell, so it has no page to read specs from: Apple's own tech specs
+# pages, copied by hand (2026-12-10). RAM is left to the store titles, as Apple doesn't publish it.
+APPLE_SPECS: dict[str, tuple[str, dict[str, str]]] = {
+    "iPhone 16 Pro": ("https://support.apple.com/en-us/121031", {
+        "release_year": "2024", "chip": "Apple A18 Pro", "display_size": "6.30 inches",
+        "display_type": "Super Retina XDR OLED, ProMotion", "refresh_rate": "120 Hz", "brightness": "2000 nits",
+        "main_camera": "48 MP, f/1.78", "extra_cameras": "Ultra Wide: 48 MP, f/2.2, Telephoto: 12 MP, f/2.8, 5x",
+        "front_camera": "12 MP, f/1.9", "video": "Up To 4K 120fps", "wireless_charging": "25 W",
+        "weight": "199 g", "water_resistance": "IP68", "port": "Type-c",
+    }),
+    "iPhone 16 Pro Max": ("https://support.apple.com/en-us/121032", {
+        "release_year": "2024", "chip": "Apple A18 Pro", "display_size": "6.90 inches",
+        "display_type": "Super Retina XDR OLED, ProMotion", "refresh_rate": "120 Hz", "brightness": "2000 nits",
+        "main_camera": "48 MP, f/1.78", "extra_cameras": "Ultra Wide: 48 MP, f/2.2, Telephoto: 12 MP, f/2.8, 5x",
+        "front_camera": "12 MP, f/1.9", "video": "Up To 4K 120fps", "wireless_charging": "25 W",
+        "weight": "227 g", "water_resistance": "IP68", "port": "Type-c",
+    }),
+    # Apple's page gives no year or refresh rate: 2026 per its copyright line, 60 Hz as it has no ProMotion.
+    "iPhone 17e": ("https://www.apple.com/iphone-17e/specs/", {
+        "release_year": "2026", "chip": "Apple A19", "display_size": "6.10 inches",
+        "display_type": "Super Retina XDR OLED", "refresh_rate": "60 Hz",
+        "main_camera": "48 MP, f/1.6", "front_camera": "12 MP, f/1.9", "video": "Up To 4K 60fps",
+        "wireless_charging": "15 W", "weight": "169 g", "water_resistance": "IP68", "port": "Type-c",
+    }),
+}
 
 
 async def models_needing_specs(session: AsyncSession) -> list[tuple[str, str]]:
@@ -84,7 +109,8 @@ async def refresh_model_specs(
 async def get_product_specs(session: AsyncSession, product_id: int) -> ProductSpecsResponse:
     product = await require_active_product(session, product_id)
     row = await session.scalar(select(ModelSpecs).where(ModelSpecs.model == product.model))
-    specs = dict(row.specs) if row else {}
+    source_url, known = APPLE_SPECS.get(product.model, (None, {}))
+    specs = dict(row.specs) if row else dict(known)
     if "ram" not in specs:
         # Zoommer often leaves RAM blank; other stores put it in their titles.
         titles = await session.scalars(
@@ -102,6 +128,6 @@ async def get_product_specs(session: AsyncSession, product_id: int) -> ProductSp
         model=product.model,
         storage=product.storage,
         specs=specs,
-        source_url=row.source_url if row else None,
+        source_url=row.source_url if row else source_url,
         fetched_at=row.fetched_at if row else None,
     )
