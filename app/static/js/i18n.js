@@ -681,7 +681,7 @@ const ka = {
   "verdict.goodBelow": "{amount}-ით იაფია ჩვეულ ფასზე ({typical}).",
   "verdict.goodNearLow": "ახლოსაა ყველაზე დაბალ ფასთან {period} ({low}).",
   "verdict.normal": "ჩვეულებრივი ფასი",
-  "verdict.normalDetail": "დაახლოებით ჩვეული ფასია ({typical}). დაკლების დასაჭერად დააყენეთ შეტყობინება.",
+  "verdict.normalDetail": "დაახლოებით ჩვეული ფასია ({typical}). დაკლება რომ გაიგოთ, დააყენეთ შეტყობინება.",
   "verdict.wait": "სჯობს დაელოდოთ",
   "verdict.waitDetail": "{amount}-ით ძვირია ჩვეულ ფასზე ({typical}). {period} ღირდა {low}.",
   "verdict.new": "შეფასებისთვის ჯერ ადრეა",
