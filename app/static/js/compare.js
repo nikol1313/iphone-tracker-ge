@@ -214,6 +214,7 @@ function renderPicker(side, productId) {
   photo.innerHTML = slotPhoto(product);
   input.closest(".compare-slot").classList.toggle("filled", Boolean(product));
   if (!product) {
+    if (document.activeElement !== input) input.value = "";
     options.innerHTML = quickPicks(side);
     return;
   }
@@ -576,6 +577,7 @@ function setPair(ids) {
 async function renderComparison(ids) {
   const result = $("#compareResult");
   const products = ids.map(productById);
+  $("#compareClear").hidden = products.every(product => !product);
   if (products.some(product => !product)) return renderPreview(ids, products);
   if (products[0].id === products[1].id) return showMessage(t("compare.samePhone"));
   const token = ++renderToken;
@@ -656,6 +658,16 @@ export function bindCompare() {
       if (next) setSide(side, next.id);
     });
   });
+  // Clear both phones; added here because index.html is baked into the backend image.
+  const clear = document.createElement("button");
+  clear.className = "small-button";
+  clear.id = "compareClear";
+  clear.type = "button";
+  clear.hidden = true;
+  clear.dataset.i18n = "compare.clear";
+  clear.textContent = t("compare.clear");
+  clear.addEventListener("click", () => setPair([null, null]));
+  $("#compareTitle").closest(".section-heading").append(clear);
   $("#compareResult").addEventListener("click", event => {
     const useButton = event.target.closest("[data-use]");
     if (useButton && shownDetails) return choosePick(useButton.dataset.use);
