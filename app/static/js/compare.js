@@ -194,6 +194,17 @@ function priceLine(product) {
     + (product.lowest_price_store ? ` · ${escapeHtml(product.lowest_price_store)}` : "");
 }
 
+// An empty slot facing a chosen phone offers the phones closest to it in price.
+function quickPicks(side) {
+  const other = productById(pickerIds()[1 - SIDES.indexOf(side)]);
+  if (!other) return "";
+  return `
+    <p class="pick-label">${escapeHtml(t("compare.rivals", { name: productName(other) }))}</p>
+    <div class="chip-row">${rivals(other).map(rival => `
+      <button class="chip" type="button" data-pick="${rival.id}">${escapeHtml(productName(rival))}</button>`).join("")}
+    </div>`;
+}
+
 function renderPicker(side, productId) {
   const product = productById(productId);
   const input = $(`#compare-${side}-search`);
@@ -203,7 +214,7 @@ function renderPicker(side, productId) {
   photo.innerHTML = slotPhoto(product);
   input.closest(".compare-slot").classList.toggle("filled", Boolean(product));
   if (!product) {
-    options.innerHTML = "";
+    options.innerHTML = quickPicks(side);
     return;
   }
   if (document.activeElement !== input) input.value = productName(product);
@@ -220,9 +231,7 @@ function renderPicker(side, productId) {
 function setSide(side, productId) {
   const ids = pickerIds();
   ids[SIDES.indexOf(side)] = productId;
-  saveSelection(ids);
-  renderPicker(side, productId);
-  renderComparison(ids);
+  setPair(ids);
 }
 
 /* ---------- result ---------- */
@@ -473,37 +482,25 @@ function familyPhones() {
 
 const SUGGESTIONS_SHOWN = 4;
 
-/*
- * With one phone chosen: the other families closest to it in price. With none: the
- * neighbouring families whose prices are closest, the hardest calls to make alone.
- */
-function suggestions(ids) {
+// The other families closest in price to a chosen phone.
+const rivals = chosen => familyPhones()
+  .filter(product => family(product.model) !== family(chosen.model))
+  .sort((x, y) => Math.abs(priceOf(x) - priceOf(chosen)) - Math.abs(priceOf(y) - priceOf(chosen)))
+  .slice(0, SUGGESTIONS_SHOWN);
+
+// Neighbouring families whose prices are closest: the hardest calls to make alone.
+function suggestions() {
   const phones = familyPhones();
-  const chosenSide = ids.findIndex(id => id != null);
-  let pairs;
-  let title;
-  if (chosenSide >= 0) {
-    const chosen = productById(ids[chosenSide]);
-    title = t("compare.rivals", { name: productName(chosen) });
-    pairs = phones
-      .filter(product => family(product.model) !== family(chosen.model))
-      .sort((x, y) => Math.abs(priceOf(x) - priceOf(chosen)) - Math.abs(priceOf(y) - priceOf(chosen)))
-      .slice(0, SUGGESTIONS_SHOWN)
-      .map(rival => ({ ids: chosenSide === 0 ? [chosen.id, rival.id] : [rival.id, chosen.id], label: t("compare.vsOne", { name: productName(rival) }) }));
-  } else {
-    title = t("compare.suggested");
-    const gap = ([x, y]) => (priceOf(y) - priceOf(x)) / priceOf(x);
-    pairs = phones.slice(1).map((product, index) => [phones[index], product])
-      .sort((x, y) => gap(x) - gap(y))
-      .slice(0, SUGGESTIONS_SHOWN)
-      .map(pair => ({ ids: pair.map(product => product.id), label: pair.map(productName).join(" vs ") }));
-  }
+  const gap = ([x, y]) => (priceOf(y) - priceOf(x)) / priceOf(x);
+  const pairs = phones.slice(1).map((product, index) => [phones[index], product])
+    .sort((x, y) => gap(x) - gap(y))
+    .slice(0, SUGGESTIONS_SHOWN);
   if (!pairs.length) return "";
   return `
     <div class="compare-suggestions">
-      <p class="pick-label">${escapeHtml(title)}</p>
+      <p class="pick-label">${escapeHtml(t("compare.suggested"))}</p>
       <div class="chip-row">${pairs.map(pair => `
-        <button class="chip" type="button" data-pair="${pair.ids.join(",")}">${escapeHtml(pair.label)}</button>`).join("")}
+        <button class="chip" type="button" data-pair="${pair.map(product => product.id).join(",")}">${escapeHtml(pair.map(productName).join(" vs "))}</button>`).join("")}
       </div>
     </div>`;
 }
@@ -522,7 +519,7 @@ function setPair(ids) {
 async function renderComparison(ids) {
   const result = $("#compareResult");
   const products = ids.map(productById);
-  if (products.some(product => !product)) return showMessage(t("compare.prompt"), suggestions(ids));
+  if (products.some(product => !product)) return showMessage(t("compare.prompt"), suggestions());
   if (products[0].id === products[1].id) return showMessage(t("compare.samePhone"));
   const token = ++renderToken;
   if (!shownDetails) result.innerHTML = `<p class="loading-state">${escapeHtml(t("loading"))}</p>`;
@@ -592,6 +589,7 @@ export function bindCompare() {
     });
     $(`#compare-${side}-options`).addEventListener("click", event => {
       const chip = event.target.closest(".chip");
+      if (chip?.dataset.pick) return setSide(side, Number(chip.dataset.pick));
       const current = productById(pickerIds()[SIDES.indexOf(side)]);
       if (!chip || !current) return;
       const next = chip.dataset.storage
