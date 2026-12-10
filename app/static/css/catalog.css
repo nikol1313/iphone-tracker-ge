@@ -198,6 +198,17 @@ tbody tr:hover { background: var(--surface); }
 .ghost-bar { display: block; width: 46%; height: 10px; background: var(--surface-2); border-radius: 4px; }
 .compare-preview-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; padding: 14px 18px; color: var(--ink-2); background: var(--surface); border-top: 1px solid var(--line); font-size: .9rem; }
 .compare-preview-hint b { color: var(--amber); font-weight: 600; }
+.compare-suggestions .muted { margin: -8px 0 14px; font-size: .9rem; }
+.pair-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pair-card { display: grid; gap: 10px; padding: 16px; color: var(--ink); text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); font: inherit; cursor: pointer; transition: border-color var(--fade), background var(--fade); }
+.pair-card:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.pair-photos { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.pair-photos img, .pair-photos span { width: 34px; height: 44px; object-fit: contain; background: var(--photo); border-radius: 6px; }
+.pair-card strong { font-size: .98rem; font-weight: 600; line-height: 1.3; }
+.pair-gap { display: flex; justify-content: space-between; color: var(--ink-2); font-size: .85rem; }
+.pair-gap b { color: var(--good); font-weight: 600; }
+.pair-bar { height: 4px; background: var(--surface-2); border-radius: 2px; }
+.pair-bar i { display: block; height: 100%; background: var(--amber); border-radius: 2px; }
 .compare-result h2 { margin: 36px 0 14px; font-size: 1.2rem; }
 .compare-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .compare-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-panel); animation: ink-rise 350ms var(--ease) backwards; }
@@ -245,7 +256,7 @@ tbody tr:hover { background: var(--surface); }
 .compare-edge li { margin: 5px 0; line-height: 1.45; }
 .compare-edge .muted { margin: 0; }
 .pick-label { margin: 0 0 8px; color: var(--ink-2); font-size: .85rem; font-weight: 600; }
-.compare-suggestions { margin-top: 14px; }
+.compare-suggestions { margin-top: 8px; }
 @media (max-width: 700px) {
   .compare-pickers { grid-template-columns: 1fr; }
   .compare-pick { padding: 20px; }

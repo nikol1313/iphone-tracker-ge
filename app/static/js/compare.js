@@ -534,6 +534,10 @@ const rivals = chosen => familyPhones()
   .sort((x, y) => Math.abs(priceOf(x) - priceOf(chosen)) - Math.abs(priceOf(y) - priceOf(chosen)))
   .slice(0, SUGGESTIONS_SHOWN);
 
+const pairPhoto = product => product.image_url
+  ? `<img src="${escapeHtml(safeUrl(product.image_url))}" alt="" referrerpolicy="no-referrer" loading="lazy">`
+  : "<span></span>";
+
 // Neighbouring families whose prices are closest: the hardest calls to make alone.
 function suggestions() {
   const phones = familyPhones();
@@ -542,13 +546,20 @@ function suggestions() {
     .sort((x, y) => gap(x) - gap(y))
     .slice(0, SUGGESTIONS_SHOWN);
   if (!pairs.length) return "";
+  const widest = Math.max(...pairs.map(([x, y]) => priceOf(y) - priceOf(x))) || 1;
   return `
-    <div class="compare-suggestions">
-      <p class="pick-label">${escapeHtml(t("compare.suggested"))}</p>
-      <div class="chip-row">${pairs.map(pair => `
-        <button class="chip" type="button" data-pair="${pair.map(product => product.id).join(",")}">${escapeHtml(pair.map(productName).join(" vs "))}</button>`).join("")}
+    <section class="compare-suggestions">
+      <h2>${escapeHtml(t("compare.suggested"))}</h2>
+      <p class="muted">${escapeHtml(t("compare.suggestedNote"))}</p>
+      <div class="pair-cards">${pairs.map(([x, y]) => `
+        <button class="pair-card" type="button" data-pair="${x.id},${y.id}">
+          <span class="pair-photos">${pairPhoto(x)}<small>vs</small>${pairPhoto(y)}</span>
+          <strong>${escapeHtml(`${productName(x)} vs ${productName(y)}`)}</strong>
+          <span class="pair-gap"><span>${escapeHtml(t("compare.priceGap"))}</span><b>${escapeHtml(money(priceOf(y) - priceOf(x), x.currency || "GEL"))}</b></span>
+          <span class="pair-bar"><i style="width:${Math.max(4, Math.round((priceOf(y) - priceOf(x)) / widest * 100))}%"></i></span>
+        </button>`).join("")}
       </div>
-    </div>`;
+    </section>`;
 }
 
 function setPair(ids) {
