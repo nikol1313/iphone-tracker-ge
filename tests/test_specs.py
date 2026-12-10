@@ -75,3 +75,23 @@ async def test_specs_are_fetched_once_per_model_and_served_with_ram_from_titles(
     assert specs["source_url"] in {ZOOMMER_URL, "https://zoommer.ge/mobiluri-telefonebi/apple-iphone-17-pro-512gb-p2"}
 
     assert (await client.get("/products/999999/specs")).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_models_zoommer_lacks_get_apple_specs_and_esim_shares_them(
+    session_factory: async_sessionmaker[AsyncSession],
+    client: httpx.AsyncClient,
+) -> None:
+    async with session_factory() as session, session.begin():
+        await ingest_alta(session, [
+            {"name": "Apple iPhone 16 Pro (8GB/256GB) - Black Titanium", "price": 3299, "url": "https://alta.ge/16-pro"},
+            {"name": "Apple iPhone 17e eSIM 256GB - Black", "price": 1999, "url": "https://alta.ge/17e-esim"},
+        ])
+
+    products = {p["model"]: p["id"] for p in (await client.get("/products?limit=10")).json()["items"]}
+    pro = (await client.get(f"/products/{products['iPhone 16 Pro']}/specs")).json()
+    assert pro["specs"]["chip"] == "Apple A18 Pro"
+    assert pro["specs"]["ram"] == "8 GB"
+    assert pro["source_url"] == "https://support.apple.com/en-us/121031"
+    esim = (await client.get(f"/products/{products['iPhone 17e eSIM']}/specs")).json()
+    assert esim["specs"]["chip"] == "Apple A19"
