@@ -193,6 +193,11 @@ tbody tr:hover { background: var(--surface); }
 .slot-photo.empty { background: transparent; border: 2px dashed var(--line-strong); font-size: 1.6rem; }
 .slot-price { margin: 4px 0 0; color: var(--ink-2); font-size: .9rem; }
 .slot-price strong { color: var(--ink); font-size: 1.15rem; }
+.compare-preview { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-dialog); }
+.compare-preview .table-wrap { border: 0; border-radius: 0; }
+.ghost-bar { display: block; width: 46%; height: 10px; background: var(--surface-2); border-radius: 4px; }
+.compare-preview-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; padding: 14px 18px; color: var(--ink-2); background: var(--surface); border-top: 1px solid var(--line); font-size: .9rem; }
+.compare-preview-hint b { color: var(--amber); font-weight: 600; }
 .compare-result h2 { margin: 36px 0 14px; font-size: 1.2rem; }
 .compare-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .compare-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-panel); animation: ink-rise 350ms var(--ease) backwards; }

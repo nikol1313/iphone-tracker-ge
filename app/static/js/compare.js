@@ -410,6 +410,8 @@ function choosePick(useKey) {
 let renderToken = 0;
 // The phones on screen, so choosing a use redraws the pick without refetching.
 let shownDetails = null;
+// The one phone in the preview, kept so adding the second doesn't fetch it again.
+let previewDetail = null;
 
 /*
  * Build the comparison off-screen and wait for its images to decode before showing it:
@@ -446,6 +448,50 @@ function showMessage(text, extra = "") {
   const result = $("#compareResult");
   result.removeAttribute("aria-busy");
   result.innerHTML = `<p class="empty-inline">${escapeHtml(text)}</p>${extra}`;
+}
+
+/* ---------- preview (fewer than two phones) ---------- */
+
+const PREVIEW_ROWS = ROWS.filter(row => ["price", "chip", "display_size", "refresh_rate", "main_camera", "rear_cameras", "release_year"].includes(row.key));
+
+// The table the comparison will fill: the chosen phone's column now, grey bars for the missing one.
+function previewHtml(details) {
+  const head = details.map((detail, index) => detail
+    ? `<th>${escapeHtml(productName(detail.product))}<small>${escapeHtml(variant(detail.product))}</small></th>`
+    : `<th class="muted">${escapeHtml(t(index ? "compare.second" : "compare.first"))}</th>`).join("");
+  const rows = PREVIEW_ROWS.map(row => `
+    <tr><th scope="row">${escapeHtml(t(`spec.${row.key}`))}</th>${details.map(detail => detail
+      ? `<td>${escapeHtml(row.show(detail) || "—")}</td>`
+      : '<td><span class="ghost-bar" aria-hidden="true"></span></td>').join("")}</tr>`).join("");
+  const hint = details.some(Boolean) ? t("compare.addSecond") : t("compare.prompt");
+  return `
+    <div class="compare-preview">
+      <div class="table-wrap"><table class="spec-table">
+        <thead><tr><th></th>${head}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <p class="compare-preview-hint"><span>${escapeHtml(hint)}</span><b>${escapeHtml(t("compare.verdictSoon"))}</b></p>
+    </div>`;
+}
+
+async function renderPreview(ids, products) {
+  const token = ++renderToken;
+  shownDetails = null;
+  const result = $("#compareResult");
+  const chosen = products.find(Boolean);
+  let detail = null;
+  if (chosen) {
+    try {
+      detail = previewDetail?.product === chosen ? previewDetail : await productDetails(chosen);
+    } catch (error) {
+      if (token === renderToken) showMessage(error.message);
+      return;
+    }
+    if (token !== renderToken) return;
+    previewDetail = detail;
+  }
+  result.removeAttribute("aria-busy");
+  result.innerHTML = previewHtml(products.map(product => (product ? detail : null))) + suggestions();
 }
 
 // The address bar holds both phones and the use, so the link reopens this exact comparison.
@@ -519,14 +565,14 @@ function setPair(ids) {
 async function renderComparison(ids) {
   const result = $("#compareResult");
   const products = ids.map(productById);
-  if (products.some(product => !product)) return showMessage(t("compare.prompt"), suggestions());
+  if (products.some(product => !product)) return renderPreview(ids, products);
   if (products[0].id === products[1].id) return showMessage(t("compare.samePhone"));
   const token = ++renderToken;
   if (!shownDetails) result.innerHTML = `<p class="loading-state">${escapeHtml(t("loading"))}</p>`;
   result.setAttribute("aria-busy", "true");
   try {
     const details = await Promise.all(products.map(product =>
-      shownDetails?.find(detail => detail.product === product) ?? productDetails(product)));
+      [...(shownDetails ?? []), previewDetail].find(detail => detail?.product === product) ?? productDetails(product)));
     // A newer pick replaced this one while it loaded.
     if (token !== renderToken) return;
     await drawComparison(details, token);
