@@ -320,8 +320,9 @@ function storeTable(details) {
       : `<span class="store-price out">${price}</span><small class="muted">${escapeHtml(t("stores.outOfStock"))}</small>`;
     return `<td><a class="store-link${best ? " best" : ""}" href="${escapeHtml(safeUrl(listing.product_url))}" target="_blank" rel="noopener noreferrer">${label}<span class="store-arrow" aria-hidden="true">↗</span></a></td>`;
   };
+  // In-stock offers first, cheapest first; out-of-stock stores sink to the bottom.
   const rows = [...stores]
-    .sort(([x], [y]) => x.localeCompare(y))
+    .sort(([xName, x], [yName, y]) => Math.min(...x.map(available)) - Math.min(...y.map(available)) || xName.localeCompare(yName))
     .map(([name, pair]) => `
       <tr><th scope="row"><span class="store-name"><img class="store-logo" src="/static/img/stores/${storeSlug(name)}.png" alt="" onerror="this.remove()">${escapeHtml(name)}</span></th>${pair.map(cell).join("")}</tr>`)
     .join("");
