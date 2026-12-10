@@ -108,8 +108,11 @@ async def refresh_model_specs(
 
 async def get_product_specs(session: AsyncSession, product_id: int) -> ProductSpecsResponse:
     product = await require_active_product(session, product_id)
-    row = await session.scalar(select(ModelSpecs).where(ModelSpecs.model == product.model))
-    source_url, known = APPLE_SPECS.get(product.model, (None, {}))
+    # An eSIM model is the same phone as its plain model, so it can share that model's specs.
+    base_model = re.sub(r"\s+eSIM$", "", product.model, flags=re.IGNORECASE)
+    rows = (await session.scalars(select(ModelSpecs).where(ModelSpecs.model.in_({product.model, base_model})))).all()
+    row = next((r for r in rows if r.model == product.model), rows[0] if rows else None)
+    source_url, known = APPLE_SPECS.get(base_model, (None, {}))
     specs = dict(row.specs) if row else dict(known)
     if "ram" not in specs:
         # Zoommer often leaves RAM blank; other stores put it in their titles.
