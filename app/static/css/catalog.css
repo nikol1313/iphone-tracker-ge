@@ -171,7 +171,7 @@ tbody tr:hover { background: var(--surface); }
 .alert-value.reached { color: var(--good) !important; }
 
 /* Compare page */
-.compare-pickers { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 14px; margin-bottom: 22px; }
+.compare-pickers { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 14px; margin-bottom: 22px; }
 .compare-slot { display: grid; gap: 8px; min-width: 0; }
 .compare-slot > label { color: var(--muted); font-size: .78rem; font-weight: 500; }
 .picker-search { position: relative; display: flex; align-items: center; min-height: 46px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); }
@@ -183,7 +183,16 @@ tbody tr:hover { background: var(--surface); }
 .chip { min-height: 32px; padding: 0 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); font-size: .82rem; font-weight: 500; cursor: pointer; }
 .chip:hover { color: var(--ink); background: var(--surface-2); }
 .chip.selected { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-.compare-vs { align-self: center; margin-top: 22px; color: var(--muted); font-size: 1.15rem; }
+.compare-vs { align-self: center; display: grid; place-items: center; width: 40px; height: 40px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 50%; font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+/* Each side is a card: photo frame on the left, search, chips and price on the right. */
+.compare-pickers .compare-slot { grid-template-columns: 84px minmax(0, 1fr); align-content: start; column-gap: 20px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-dialog); }
+.compare-pickers .compare-slot.filled { border-color: var(--line-strong); }
+.compare-slot > :not(.slot-photo) { grid-column: 2; }
+.slot-photo { grid-row: 1 / span 3; display: grid; place-items: center; width: 84px; height: 150px; overflow: hidden; color: var(--muted); background: var(--photo); border-radius: 14px; font-size: .8rem; }
+.slot-photo img { width: 100%; height: 100%; object-fit: contain; }
+.slot-photo.empty { background: transparent; border: 2px dashed var(--line-strong); font-size: 1.6rem; }
+.slot-price { margin: 4px 0 0; color: var(--ink-2); font-size: .9rem; }
+.slot-price strong { color: var(--ink); font-size: 1.15rem; }
 .compare-result h2 { margin: 36px 0 14px; font-size: 1.2rem; }
 .compare-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .compare-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-panel); animation: ink-rise 350ms var(--ease) backwards; }
@@ -239,6 +248,8 @@ tbody tr:hover { background: var(--surface); }
   .compare-edges { grid-template-columns: 1fr; }
   .compare-pick-headline { font-size: 1.12rem; }
   .compare-vs { margin: 0; justify-self: center; }
+  .slot-photo { width: 64px; height: 112px; }
+  .compare-pickers .compare-slot { grid-template-columns: 64px minmax(0, 1fr); padding: 16px; }
   .compare-cards { grid-template-columns: 1fr; }
   .spec-table th:first-child { width: 34%; }
   .spec-table th, .spec-table td { padding: 10px 8px; font-size: .82rem; }

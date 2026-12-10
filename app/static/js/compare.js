@@ -180,10 +180,28 @@ function chips(values, current, attribute) {
     <button class="chip${value === current ? " selected" : ""}" type="button" ${attribute}="${escapeHtml(value)}" aria-pressed="${value === current}">${escapeHtml(value)}</button>`).join("");
 }
 
+// The phone's photo in its slot, or an empty frame waiting for one.
+function slotPhoto(product) {
+  if (!product) return '<span aria-hidden="true">+</span>';
+  return product.image_url
+    ? `<img src="${escapeHtml(safeUrl(product.image_url))}" alt="" referrerpolicy="no-referrer">`
+    : "<span>iPhone</span>";
+}
+
+function priceLine(product) {
+  if (!inStock(product)) return escapeHtml(t("card.outOfStock"));
+  return escapeHtml(t("compare.lowestToday")).replace("{price}", `<strong>${escapeHtml(money(product.lowest_price, product.currency || "GEL"))}</strong>`)
+    + (product.lowest_price_store ? ` · ${escapeHtml(product.lowest_price_store)}` : "");
+}
+
 function renderPicker(side, productId) {
   const product = productById(productId);
   const input = $(`#compare-${side}-search`);
   const options = $(`#compare-${side}-options`);
+  const photo = $(`#compare-${side}-photo`);
+  photo.classList.toggle("empty", !product);
+  photo.innerHTML = slotPhoto(product);
+  input.closest(".compare-slot").classList.toggle("filled", Boolean(product));
   if (!product) {
     options.innerHTML = "";
     return;
@@ -195,7 +213,8 @@ function renderPicker(side, productId) {
   const colors = [...new Set(variants.filter(item => item.storage === product.storage).map(item => item.color).filter(Boolean))].sort();
   options.innerHTML = `
     ${storages.length > 1 ? `<div class="chip-row" role="group" aria-label="${escapeHtml(t("filters.storage"))}">${chips(storages, product.storage, "data-storage")}</div>` : ""}
-    ${colors.length > 1 ? `<div class="chip-row" role="group" aria-label="${escapeHtml(t("compare.color"))}">${chips(colors, product.color, "data-color")}</div>` : ""}`;
+    ${colors.length > 1 ? `<div class="chip-row" role="group" aria-label="${escapeHtml(t("compare.color"))}">${chips(colors, product.color, "data-color")}</div>` : ""}
+    <p class="slot-price">${priceLine(product)}</p>`;
 }
 
 function setSide(side, productId) {
@@ -551,6 +570,11 @@ onLanguageChange(() => {
 
 export function bindCompare() {
   SIDES.forEach(side => {
+    // The slot's photo frame sits beside its search box and chips.
+    const photo = document.createElement("div");
+    photo.className = "slot-photo empty";
+    photo.id = `compare-${side}-photo`;
+    $(`#compare-${side}-search`).closest(".compare-slot").prepend(photo);
     // Model hints only (no storage), since storage and color are chosen with the chips.
     attachSuggestions($(`#compare-${side}-search`), {
       suggest: query => searchSuggestions(query).filter(item => state.products.some(product => productName(product) === item.value)),
