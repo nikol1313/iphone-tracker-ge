@@ -41,7 +41,7 @@
   .stale-tag { display: block; padding: 0; background: none; }
   .store-offer-go { grid-area: go; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .catalog-meta { align-items: flex-start; }
+  .catalog-meta { justify-content: flex-start; }
   .catalog-filters { display: grid; grid-template-columns: 1fr 1fr; }
   .filter-field { min-width: 0; }
   .catalog-filters .text-button { margin-left: 0; }

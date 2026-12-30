@@ -1,5 +1,6 @@
 /* Product cards, chart, tables, and watchlist rows. */
-.catalog-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.catalog-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; }
+.catalog-meta .count-label { margin: 0; }
 .refresh-button { display: inline-flex; align-items: center; gap: 7px; }
 .refresh-button svg { width: 15px; height: 15px; }
 #refreshStatus:empty { display: none; }

@@ -2,19 +2,19 @@
    Nothing is pure black or white: every tone leans warm, like ink on old paper. */
 :root {
   color-scheme: dark;
-  --bg: #1a1a19;
-  --surface: #20201e;
-  --surface-2: #2a2926;
-  --ink: #e9e7e2;
-  --ink-2: #a9a69e;
-  --muted: #94918a;
-  --line: #2e2d2a;
-  --line-strong: #403e3a;
+  --bg: #141413;
+  --surface: #21201e;
+  --surface-2: #302e2a;
+  --ink: #f3f1ec;
+  --ink-2: #cdc9c0;
+  --muted: #b0aca3;
+  --line: #45423c;
+  --line-strong: #6b675f;
   /* The main button is a light block: the one bright control on screen. */
-  --accent: #e9e7e2;
-  --accent-hover: #f4f2ed;
-  --accent-soft: #2a2926;
-  --on-accent: #1a1a19;
+  --accent: #f3f1ec;
+  --accent-hover: #ffffff;
+  --accent-soft: #302e2a;
+  --on-accent: #141413;
   /* Amber for small touches, soft blue for the rare second highlight. */
   --amber: #f2b84b;
   --blue: #84afe3;
@@ -44,28 +44,28 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f1eee7;
-  --surface: #f7f5f0;
-  --surface-2: #e7e3da;
-  --ink: #1a1a19;
-  --ink-2: #4f4c46;
-  --muted: #625f57;
-  --line: #ddd8cd;
-  --line-strong: #c7c1b4;
-  --accent: #1a1a19;
+  --bg: #ebe7de;
+  --surface: #fdfcf9;
+  --surface-2: #e0dbd0;
+  --ink: #11110f;
+  --ink-2: #34322d;
+  --muted: #4b4841;
+  --line: #c6bfb0;
+  --line-strong: #8f887a;
+  --accent: #11110f;
   --accent-hover: #34332f;
-  --accent-soft: #e7e3da;
-  --on-accent: #f1eee7;
-  --amber: #b07a12;
-  --blue: #3d6fa8;
+  --accent-soft: #e0dbd0;
+  --on-accent: #fdfcf9;
+  --amber: #8a5d08;
+  --blue: #2a578c;
   --photo: #f7f5f0;
-  --rise: #b5452c;
-  --brand: #b07a12;
-  --good: #4e7a3e;
+  --rise: #9c3620;
+  --brand: #8a5d08;
+  --good: #355f23;
   --good-soft: #e3e8d8;
-  --warn: #8f6510;
+  --warn: #6f4d08;
   --warn-soft: #f2e7cc;
-  --danger: #a8402b;
+  --danger: #93301c;
   --shadow: 0 18px 40px rgba(60, 50, 30, .14);
 }
 
